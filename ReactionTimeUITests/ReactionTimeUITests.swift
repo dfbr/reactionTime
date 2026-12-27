@@ -17,10 +17,9 @@ final class ReactionTimeUITests: XCTestCase {
 
         let surface = app.descendants(matching: .any)["surface"]
         XCTAssertTrue(surface.waitForExistence(timeout: 5))
-        surface.tap()
-
-        // An immediate second tap has to be a false start: the wait is at least a second.
-        surface.tap()
+        // The first tap starts the round. The second lands well inside the shortest wait,
+        // so it has to be a false start. Two separate taps can be seconds apart on a slow machine.
+        surface.doubleTap()
         XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
         attachScreenshot("false-start")
 
@@ -32,14 +31,25 @@ final class ReactionTimeUITests: XCTestCase {
         // A false start counts as 500 ms and a miss as 2000 ms.
         XCTAssertTrue(app.staticTexts["1250.0 ms"].exists)
 
+        // A second round, because the chart needs two.
+        app.buttons["Play again"].tap()
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        surface.doubleTap()
+        XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 15))
+
         app.buttons["Done"].tap()
         app.buttons["History"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Rounds"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Average per round, in milliseconds"].exists)
         attachScreenshot("history")
 
         app.buttons["League"].firstMatch.tap()
         XCTAssertTrue(app.switches["Share my league scores"].waitForExistence(timeout: 5))
         attachScreenshot("league")
+
+        app.buttons["Settings"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Save my results"].waitForExistence(timeout: 5))
+        attachScreenshot("settings")
     }
 
     @MainActor
@@ -52,13 +62,14 @@ final class ReactionTimeUITests: XCTestCase {
 
         let surface = app.descendants(matching: .any)["surface"]
         XCTAssertTrue(surface.waitForExistence(timeout: 5))
-        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.25)).tap()
-        // Bottom right is the fourth player.
-        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.75)).tap()
+        // Bottom right is the fourth player. The first tap starts the round.
+        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.75)).doubleTap()
         XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 8))
         attachScreenshot("four-players")
         XCTAssertTrue(app.staticTexts["Final table"].waitForExistence(timeout: 20))
+        // Nobody reacted in time, so nobody scored.
+        XCTAssertTrue(app.staticTexts["Nobody wins!"].exists)
         attachScreenshot("multiplayer-result")
     }
 

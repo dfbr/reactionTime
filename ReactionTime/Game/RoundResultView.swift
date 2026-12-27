@@ -60,7 +60,7 @@ struct RoundResultView: View {
         let winners = standings.filter { $0.position == 1 }
         Section {
             VStack(spacing: 8) {
-                Text(winners.count == 1 ? "\(name(winners[0])) wins!" : "It’s a draw!")
+                Text(headline(for: winners))
                     .font(.largeTitle.bold())
                 ComparisonText(average: winners[0].average, seed: session.seed)
             }
@@ -84,6 +84,11 @@ struct RoundResultView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private func headline(for winners: [RoundScore.Standing]) -> String {
+        if winners[0].points == 0 { return "Nobody wins!" }
+        return winners.count == 1 ? "\(name(winners[0])) wins!" : "It’s a draw!"
     }
 
     private func name(_ standing: RoundScore.Standing) -> String {
