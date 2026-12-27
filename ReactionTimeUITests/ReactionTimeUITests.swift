@@ -82,7 +82,7 @@ final class ReactionTimeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Average per round, in milliseconds"].waitForExistence(timeout: 5))
         attachScreenshot("sample-history")
         app.buttons["League"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["12 of the last 30"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Days played, 12 of the last 30"].waitForExistence(timeout: 5))
         attachScreenshot("sample-league")
 
         app.buttons["Play"].firstMatch.tap()

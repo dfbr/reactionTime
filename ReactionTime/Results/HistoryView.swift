@@ -132,20 +132,15 @@ private struct RoundRow: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            VStack(alignment: .trailing) {
-                Text(round.date, format: .dateTime.day().month().hour().minute())
-                if round.isLeague {
-                    Label("League", systemImage: "trophy")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Text(round.date, format: .dateTime.day().month().hour().minute())
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
     }
 
     private var detail: String {
-        var parts = ["\(round.goes) goes"]
+        var parts = [round.isLeague ? "League round" : "\(round.goes) goes"]
         if let best = round.best { parts.append("best \(best.asMilliseconds)") }
         if round.falseStarts > 0 { parts.append("false starts: \(round.falseStarts)") }
         return parts.joined(separator: ", ")

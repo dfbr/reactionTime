@@ -51,8 +51,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .padding()
-                .frame(maxWidth: 640)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle("Reaction Time")
         }
