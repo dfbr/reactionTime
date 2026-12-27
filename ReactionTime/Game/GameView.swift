@@ -11,6 +11,7 @@ struct GameView: View {
     @AppStorage(SettingsKey.savesResults) private var savesResults = true
     @AppStorage(SettingsKey.sharesScores) private var sharesScores = false
     @State private var session: GameSession
+    @State private var leagueOutcome: LeagueOutcome?
 
     init(mode: GameMode) {
         _session = State(initialValue: GameSession(mode: mode))
@@ -19,7 +20,8 @@ struct GameView: View {
     var body: some View {
         Group {
             if session.phase == .finished {
-                RoundResultView(session: session) {
+                RoundResultView(session: session, leagueOutcome: leagueOutcome) {
+                    leagueOutcome = nil
                     session = GameSession(mode: session.mode)
                 } onDone: {
                     dismiss()
@@ -60,6 +62,10 @@ struct GameView: View {
                 PauseView(onResume: session.resume) { dismiss() }
             }
         }
+        .sensoryFeedback(trigger: session.go.results) { _, results in
+            if results.contains(.falseStart) { return .error }
+            return results.contains { $0?.milliseconds != nil } ? .impact : nil
+        }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .defersSystemGestures(on: .all)
@@ -75,13 +81,20 @@ struct GameView: View {
                 standing: standing
             )
         }
+        let previousBest = LeagueStanding(savedIn: modelContext).allTimeBest
         if savesResults {
             for record in records where !MultiplayerSetupView.isPlaceholder(record.player) {
                 modelContext.insert(record)
             }
         }
-        if sharesScores, session.mode.isLeague {
-            let standing = savesResults ? LeagueStanding(savedIn: modelContext) : LeagueStanding(records: records)
+        guard session.mode.isLeague else { return }
+        let standing = savesResults ? LeagueStanding(savedIn: modelContext) : LeagueStanding(records: records)
+        leagueOutcome = LeagueOutcome(
+            standing: standing,
+            isPersonalBest: previousBest.map { records[0].average < $0 } ?? false,
+            countsTowardsThirtyDays: savesResults
+        )
+        if sharesScores {
             Task { await gameCenter.submit(standing) }
         }
     }

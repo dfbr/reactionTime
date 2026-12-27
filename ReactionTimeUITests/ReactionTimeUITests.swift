@@ -73,6 +73,41 @@ final class ReactionTimeUITests: XCTestCase {
         attachScreenshot("multiplayer-result")
     }
 
+    /// Uses made-up results, so that every screen has something to show.
+    @MainActor
+    func testStoppingAndResumingALeagueRound() {
+        app.launchArguments += ["-sampleData"]
+        app.launch()
+        app.buttons["History"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Average per round, in milliseconds"].waitForExistence(timeout: 5))
+        attachScreenshot("sample-history")
+        app.buttons["League"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["12 of the last 30"].waitForExistence(timeout: 5))
+        attachScreenshot("sample-league")
+
+        app.buttons["Play"].firstMatch.tap()
+        app.buttons["League round"].firstMatch.tap()
+        let surface = app.descendants(matching: .any)["surface"]
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        surface.doubleTap()
+        // Leaving the app pauses the round, and the unfinished go is played again.
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
+        attachScreenshot("paused")
+        app.buttons["Resume"].tap()
+        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 10))
+        surface.tap()
+
+        // From here, false starts finish the round quickly.
+        for _ in 0..<60 where !app.staticTexts["Your average"].exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        }
+        XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 60))
+        XCTAssertTrue(app.staticTexts["Best round today"].exists)
+        attachScreenshot("league-result")
+    }
+
     @MainActor
     private func attachScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

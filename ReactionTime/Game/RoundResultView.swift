@@ -1,8 +1,17 @@
 import ReactionCore
 import SwiftUI
 
+/// What a finished league round did for the player.
+struct LeagueOutcome {
+    let standing: LeagueStanding
+    let isPersonalBest: Bool
+    /// The 30-day score is worked out from saved results, so it needs saving switched on.
+    let countsTowardsThirtyDays: Bool
+}
+
 struct RoundResultView: View {
     let session: GameSession
+    let leagueOutcome: LeagueOutcome?
     let onPlayAgain: () -> Void
     let onDone: () -> Void
 
@@ -44,6 +53,9 @@ struct RoundResultView: View {
             .multilineTextAlignment(.center)
             .padding(.vertical)
         }
+        if let leagueOutcome {
+            leagueSection(leagueOutcome)
+        }
         Section {
             LabeledContent("Quickest", value: standing.best?.asMilliseconds ?? "–")
             LabeledContent("False starts", value: "\(standing.falseStarts)")
@@ -51,6 +63,25 @@ struct RoundResultView: View {
         Section("Every go") {
             ForEach(Array(session.score.results(for: 0).enumerated()), id: \.offset) { index, result in
                 LabeledContent("Go \(index + 1)", value: Self.describe(result))
+            }
+        }
+    }
+
+    private func leagueSection(_ outcome: LeagueOutcome) -> some View {
+        Section("League") {
+            if outcome.isPersonalBest {
+                Label("Your best round ever!", systemImage: "star.fill")
+            }
+            LabeledContent("Best round today", value: outcome.standing.todaysBest?.asMilliseconds ?? "–")
+            if outcome.countsTowardsThirtyDays {
+                if let score = outcome.standing.rollingScore {
+                    LabeledContent("30-day average", value: score.asMilliseconds)
+                } else {
+                    LabeledContent(
+                        "Days towards the 30-day table",
+                        value: "\(outcome.standing.daysPlayed) of \(LeagueStanding.qualifyingDays)"
+                    )
+                }
             }
         }
     }
