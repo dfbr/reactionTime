@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  logic:
+    name: Game logic tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ReactionCore
+
+  app:
+    name: App on ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad (A16)]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project ReactionTime.xcodeproj \
+            -scheme ReactionTime \
+            -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
+            -resultBundlePath Results.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path Results.xcresult --output-path screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots ${{ matrix.device }}
+          path: screenshots
