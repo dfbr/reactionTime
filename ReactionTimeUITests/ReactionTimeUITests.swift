@@ -1,0 +1,72 @@
+import XCTest
+
+final class ReactionTimeUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() {
+        continueAfterFailure = false
+        // Launch arguments override user defaults, which keeps these rounds short.
+        app.launchArguments = ["-goesPerRound", "2", "-maximumDelay", "2"]
+    }
+
+    @MainActor
+    func testPracticeRoundIsScoredAndSaved() {
+        app.launch()
+        attachScreenshot("home")
+        app.buttons["Practice"].firstMatch.tap()
+
+        let surface = app.descendants(matching: .any)["surface"]
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        surface.tap()
+
+        // An immediate second tap has to be a false start: the wait is at least a second.
+        surface.tap()
+        XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
+        attachScreenshot("false-start")
+
+        // Leaves the second go alone, so it times out.
+        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 8))
+        attachScreenshot("changed")
+        XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 10))
+        attachScreenshot("solo-result")
+        // A false start counts as 500 ms and a miss as 2000 ms.
+        XCTAssertTrue(app.staticTexts["1250.0 ms"].exists)
+
+        app.buttons["Done"].tap()
+        app.buttons["History"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Rounds"].waitForExistence(timeout: 5))
+        attachScreenshot("history")
+
+        app.buttons["League"].firstMatch.tap()
+        XCTAssertTrue(app.switches["Share my league scores"].waitForExistence(timeout: 5))
+        attachScreenshot("league")
+    }
+
+    @MainActor
+    func testFourPlayersShareTheScreen() {
+        app.launchArguments += ["-playerCount", "4", "-playerName2", "Ada"]
+        app.launch()
+        app.buttons["Multiplayer"].firstMatch.tap()
+        attachScreenshot("multiplayer-setup")
+        app.buttons["Start"].firstMatch.tap()
+
+        let surface = app.descendants(matching: .any)["surface"]
+        XCTAssertTrue(surface.waitForExistence(timeout: 5))
+        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.25)).tap()
+        // Bottom right is the fourth player.
+        surface.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.75)).tap()
+        XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 8))
+        attachScreenshot("four-players")
+        XCTAssertTrue(app.staticTexts["Final table"].waitForExistence(timeout: 20))
+        attachScreenshot("multiplayer-result")
+    }
+
+    @MainActor
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

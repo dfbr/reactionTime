@@ -1,0 +1,113 @@
+import ReactionCore
+import SwiftUI
+
+struct RoundResultView: View {
+    let session: GameSession
+    let onPlayAgain: () -> Void
+    let onDone: () -> Void
+
+    private var standings: [RoundScore.Standing] { session.score.standings }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if session.mode.isMultiplayer {
+                    multiplayerSections
+                } else {
+                    soloSections(standings[0])
+                }
+                Section {
+                    Button("Play again", systemImage: "arrow.clockwise", action: onPlayAgain)
+                }
+            }
+            .navigationTitle(session.mode.isLeague ? "League round" : "Round over")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: onDone)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func soloSections(_ standing: RoundScore.Standing) -> some View {
+        Section {
+            VStack(spacing: 8) {
+                Text("Your average").foregroundStyle(.secondary)
+                Text(standing.average.asMilliseconds)
+                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                ComparisonText(average: standing.average, seed: session.seed)
+            }
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+            .padding(.vertical)
+        }
+        Section {
+            LabeledContent("Quickest", value: standing.best?.asMilliseconds ?? "–")
+            LabeledContent("False starts", value: "\(standing.falseStarts)")
+        }
+        Section("Every go") {
+            ForEach(Array(session.score.results(for: 0).enumerated()), id: \.offset) { index, result in
+                LabeledContent("Go \(index + 1)", value: Self.describe(result))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var multiplayerSections: some View {
+        let winners = standings.filter { $0.position == 1 }
+        Section {
+            VStack(spacing: 8) {
+                Text(winners.count == 1 ? "\(name(winners[0])) wins!" : "It’s a draw!")
+                    .font(.largeTitle.bold())
+                ComparisonText(average: winners[0].average, seed: session.seed)
+            }
+            .frame(maxWidth: .infinity)
+            .multilineTextAlignment(.center)
+            .padding(.vertical)
+        }
+        Section("Final table") {
+            ForEach(standings) { standing in
+                HStack {
+                    Text("\(standing.position)").font(.title2.bold()).frame(width: 32)
+                    VStack(alignment: .leading) {
+                        Text(name(standing)).font(.headline)
+                        Text("Average \(standing.average.asMilliseconds), false starts: \(standing.falseStarts)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Text("\(standing.points) pts").font(.headline)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func name(_ standing: RoundScore.Standing) -> String {
+        session.mode.players[standing.player]
+    }
+
+    private static func describe(_ result: GoResult) -> String {
+        switch result {
+        case .time(let milliseconds): milliseconds.asMilliseconds
+        case .falseStart: "False start (+\(result.scoredMilliseconds.asMilliseconds))"
+        case .missed: "Missed (+\(result.scoredMilliseconds.asMilliseconds))"
+        }
+    }
+}
+
+private struct ComparisonText: View {
+    let average: Double
+    let seed: Int
+
+    var body: some View {
+        let milliseconds = Int(average.rounded())
+        Text(Comparison.line(forMilliseconds: milliseconds, seed: seed)).font(.title3)
+        Text(Comparison.fact(forMilliseconds: milliseconds, seed: seed))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+    }
+}
