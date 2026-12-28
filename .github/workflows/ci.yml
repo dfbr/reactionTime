@@ -28,27 +28,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iPad (A16)]
+        device: [iPhone 17, iPad (A16)]
     steps:
       - uses: actions/checkout@v4
-      - name: Build and run the UI tests
+      - name: Start the simulator
+        # A new simulator overloads the machine with its first-run work, so let it finish.
+        run: xcrun simctl bootstatus "$(xcrun simctl list devices available -j | jq -r --arg name '${{ matrix.device }}' '[.devices[][] | select(.name == $name)][-1].udid')" -b
+      - name: Build and run the app tests
         run: |
           set -o pipefail
-          mkdir -p samples
-          (set +e +o pipefail; while true; do
-             t=$(date +%H%M%S); uptime >> samples/load.txt
-             top -l 1 -n 6 -o cpu -stats command,cpu,state | tail -7 | sed "s/^/$t /" >> samples/top.txt
-             p=$(pgrep -x ReactionTime | head -1)
-             [ -n "$p" ] && sample $p 1 -file samples/$t.txt >/dev/null 2>&1
-             sleep 3
-           done) &
           xcodebuild test \
             -project ReactionTime.xcodeproj \
             -scheme ReactionTime \
             -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
             -resultBundlePath Results.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            -only-testing:ReactionTimeUITests/ReactionTimeUITests/testPracticeRoundIsScoredAndSaved -test-iterations 10 \
             | xcbeautify --renderer github-actions
       - name: Export screenshots
         if: always()
@@ -57,6 +51,4 @@ jobs:
         if: always()
         with:
           name: screenshots ${{ matrix.device }}
-          path: |
-            screenshots
-            samples
+          path: screenshots
