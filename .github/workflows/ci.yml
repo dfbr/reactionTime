@@ -35,7 +35,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p samples
-          (while true; do
+          (set +e +o pipefail; while true; do
              t=$(date +%H%M%S); uptime >> samples/load.txt
              top -l 1 -n 6 -o cpu -stats command,cpu,state | tail -7 | sed "s/^/$t /" >> samples/top.txt
              p=$(pgrep -x ReactionTime | head -1)
@@ -48,7 +48,7 @@ jobs:
             -destination 'platform=iOS Simulator,name=${{ matrix.device }}' \
             -resultBundlePath Results.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            -only-testing:ReactionTimeUITests/ReactionTimeUITests/testPracticeRoundIsScoredAndSaved -test-iterations 8 \
+            -only-testing:ReactionTimeUITests/ReactionTimeUITests/testPracticeRoundIsScoredAndSaved -test-iterations 10 \
             | xcbeautify --renderer github-actions
       - name: Export screenshots
         if: always()
