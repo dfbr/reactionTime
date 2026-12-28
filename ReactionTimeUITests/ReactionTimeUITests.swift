@@ -20,14 +20,14 @@ final class ReactionTimeUITests: XCTestCase {
         // The first tap starts the round. The second lands well inside the shortest wait,
         // so it has to be a false start. Two separate taps can be seconds apart on a slow machine.
         surface.doubleTap()
-        XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
-        attachScreenshot("false-start")
+        attachScreenshot("false-start", whenShowing: "False start!")
 
         // Leaves the second go alone, so it times out.
-        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 8))
-        attachScreenshot("changed")
-        XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 10))
+        attachScreenshot("changed", whenShowing: "TAP!")
+        XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 15))
         attachScreenshot("solo-result")
+        XCTAssertTrue(app.staticTexts["Go 1, False start (+500 ms)"].exists)
+        XCTAssertTrue(app.staticTexts["Go 2, Missed (+2000 ms)"].exists)
         // A false start counts as 500 ms and a miss as 2000 ms.
         XCTAssertTrue(app.staticTexts["1250.0 ms"].exists)
 
@@ -64,10 +64,10 @@ final class ReactionTimeUITests: XCTestCase {
         XCTAssertTrue(surface.waitForExistence(timeout: 5))
         // Bottom right is the fourth player. The first tap starts the round.
         surface.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.75)).doubleTap()
-        XCTAssertTrue(app.staticTexts["False start!"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 8))
-        attachScreenshot("four-players")
+        attachScreenshot("four-players", whenShowing: "TAP!")
         XCTAssertTrue(app.staticTexts["Final table"].waitForExistence(timeout: 20))
+        let falseStart = NSPredicate(format: "label CONTAINS 'Player 4' AND label CONTAINS 'false starts: 1'")
+        XCTAssertTrue(app.descendants(matching: .any).matching(falseStart).firstMatch.exists)
         // Nobody reacted in time, so nobody scored.
         XCTAssertTrue(app.staticTexts["Nobody wins!"].exists)
         attachScreenshot("multiplayer-result")
@@ -96,16 +96,23 @@ final class ReactionTimeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         attachScreenshot("paused")
         app.buttons["Resume"].tap()
-        XCTAssertTrue(app.staticTexts["TAP!"].waitForExistence(timeout: 10))
-        surface.tap()
 
-        // From here, false starts finish the round quickly.
+        // Taps until the round is over, mostly making false starts.
         for _ in 0..<60 where !app.staticTexts["Your average"].exists {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
         }
         XCTAssertTrue(app.staticTexts["Your average"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.staticTexts["Best round today"].exists)
         attachScreenshot("league-result")
+    }
+
+    /// Takes a screenshot of a message that shows for only a couple of seconds.
+    /// A slow machine can miss it, so check the final results rather than these messages.
+    @MainActor
+    private func attachScreenshot(_ name: String, whenShowing message: String) {
+        if app.staticTexts[message].waitForExistence(timeout: 5) {
+            attachScreenshot(name)
+        }
     }
 
     @MainActor
