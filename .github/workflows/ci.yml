@@ -18,7 +18,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: swift test --package-path ReactionCore
 
   app:
@@ -30,7 +30,7 @@ jobs:
       matrix:
         device: [iPhone 17, iPad (A16)]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Start the simulator
         # A new simulator overloads the machine with its first-run work, so let it finish.
         run: xcrun simctl bootstatus "$(xcrun simctl list devices available -j | jq -r --arg name '${{ matrix.device }}' '[.devices[][] | select(.name == $name)][-1].udid')" -b
@@ -47,7 +47,7 @@ jobs:
       - name: Export screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path Results.xcresult --output-path screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots ${{ matrix.device }}
