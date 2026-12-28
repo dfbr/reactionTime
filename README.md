@@ -20,6 +20,7 @@ Use a real device to judge the timing, because the simulator adds its own delay.
 | --- | --- |
 | `ReactionCore/` | Rules, scoring, league maths and comparisons. Plain Swift, unit tested. |
 | `ReactionTime/` | The app: SwiftUI, SwiftData, Swift Charts and GameKit. No third-party code. |
+| `ReactionTimeTests/` | Tests how a round copes with interruptions. |
 | `ReactionTimeUITests/` | Plays whole rounds in the simulator. |
 
 Every rule you might want to tune is in `GameRules.swift` and `LeagueStanding` in `League.swift`.
@@ -40,8 +41,14 @@ The clock starts when the frame with the new colour is due on screen and stops a
 system gives for the touch. Screens and touch sensors add a small delay of their own, which differs
 between devices, so scores from different models aren't perfectly comparable.
 
-On iPad, switch off multitasking gestures (Settings > Multitasking & Gestures) for games with
-four players. Otherwise the iPad may read four fingers as a gesture.
+## Four fingers on an iPad
+
+iPadOS can take four or five fingers for one of its own gestures, and apps can't switch that off.
+The game is built to cope, so players don't need to change any settings:
+
+- A tap counts the moment a finger lands, so a system gesture can't take it back.
+- If the system interrupts a go before everyone has tapped, the go is played again for everyone.
+- If the app leaves the screen, the round pauses and keeps its score.
 
 ## Releasing
 

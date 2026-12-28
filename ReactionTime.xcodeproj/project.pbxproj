@@ -8,10 +8,18 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* ReactionCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000002 /* ReactionCore */; };
+		A10000000000000000000033 /* ReactionCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000034 /* ReactionCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
 		A10000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000014;
+			remoteInfo = ReactionTime;
+		};
+		A10000000000000000000035 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A1000000000000000000000A /* Project object */;
 			proxyType = 1;
@@ -24,11 +32,13 @@
 		A10000000000000000000004 /* ReactionTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReactionTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000005 /* ReactionTimeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReactionTimeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Config/Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000037 /* ReactionTimeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ReactionTimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000007 /* ReactionTime */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ReactionTime; sourceTree = "<group>"; };
 		A10000000000000000000008 /* ReactionTimeUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ReactionTimeUITests; sourceTree = "<group>"; };
+		A1000000000000000000003A /* ReactionTimeTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = ReactionTimeTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +54,12 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1000000000000000000003F = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A10000000000000000000033, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +67,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000007 /* ReactionTime */,
+				A1000000000000000000003A /* ReactionTimeTests */,
 				A10000000000000000000008 /* ReactionTimeUITests */,
 				A10000000000000000000006 /* Info.plist */,
 				A1000000000000000000000C /* Products */,
@@ -61,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000004 /* ReactionTime.app */,
+				A10000000000000000000037 /* ReactionTimeTests.xctest */,
 				A10000000000000000000005 /* ReactionTimeUITests.xctest */,
 			);
 			name = Products;
@@ -113,6 +131,30 @@
 			productReference = A10000000000000000000005 /* ReactionTimeUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A1000000000000000000003C /* ReactionTimeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000000000000000000003D;
+			buildPhases = (
+				A1000000000000000000003E /* Sources */,
+				A1000000000000000000003F /* Frameworks */,
+				A10000000000000000000040 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1000000000000000000003B /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000003A /* ReactionTimeTests */,
+			);
+			name = ReactionTimeTests;
+			packageProductDependencies = (
+				A10000000000000000000034 /* ReactionCore */,
+			);
+			productName = ReactionTimeTests;
+			productReference = A10000000000000000000037 /* ReactionTimeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -123,6 +165,9 @@
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
+					A1000000000000000000003C = {
+						TestTargetID = A10000000000000000000014;
+					};
 					A1000000000000000000001E = {
 						TestTargetID = A10000000000000000000014;
 					};
@@ -146,6 +191,7 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000014 /* ReactionTime */,
+				A1000000000000000000003C /* ReactionTimeTests */,
 				A1000000000000000000001E /* ReactionTimeUITests */,
 			);
 		};
@@ -159,6 +205,12 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000022 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000040 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = ();
@@ -179,6 +231,12 @@
 			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1000000000000000000003E = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -186,6 +244,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000014 /* ReactionTime */;
 			targetProxy = A10000000000000000000003 /* PBXContainerItemProxy */;
+		};
+		A1000000000000000000003B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000014 /* ReactionTime */;
+			targetProxy = A10000000000000000000035 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -303,6 +366,34 @@
 			};
 			name = Release;
 		};
+		A1000000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dfbr.reactiontime.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ReactionTime.app/ReactionTime";
+			};
+			name = Debug;
+		};
+		A1000000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dfbr.reactiontime.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ReactionTime.app/ReactionTime";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -333,6 +424,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A1000000000000000000003D /* Build configuration list for PBXNativeTarget "ReactionTimeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000002E /* Debug */,
+				A1000000000000000000002F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -344,6 +444,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		A10000000000000000000002 /* ReactionCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ReactionCore;
+		};
+		A10000000000000000000034 /* ReactionCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactionCore;
 		};
