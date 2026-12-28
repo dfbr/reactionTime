@@ -13,6 +13,9 @@ final class ReactionSurface: UIView {
     /// Reports when the frame showing the changed colour is due on screen.
     var onChange: ((_ time: TimeInterval) -> Void)?
     var onTimeout: (() -> Void)?
+    /// Reports that the system took over the screen's touches, as it does when
+    /// four or five fingers look like an iPad multitasking gesture.
+    var onInterruption: (() -> Void)?
 
     private let segments: [UIView]
     private var displayLink: CADisplayLink?
@@ -87,6 +90,10 @@ final class ReactionSurface: UIView {
         }
     }
 
+    /// Stops three fingers from being taken for the system's undo, copy and paste gestures.
+    override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
+
+    // Taps count the moment they land, so nothing that happens to a touch later can undo one.
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             let location = touch.location(in: self)
@@ -95,6 +102,13 @@ final class ReactionSurface: UIView {
                 onTap?(player, touch.timestamp)
             }
         }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {}
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        onInterruption?()
     }
 }
 

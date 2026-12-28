@@ -10,6 +10,9 @@
    <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
       <Testables>
          <TestableReference skipped = "NO">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A1000000000000000000003C" BuildableName = "ReactionTimeTests.xctest" BlueprintName = "ReactionTimeTests" ReferencedContainer = "container:ReactionTime.xcodeproj"/>
+         </TestableReference>
+         <TestableReference skipped = "NO">
             <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A1000000000000000000001E" BuildableName = "ReactionTimeUITests.xctest" BlueprintName = "ReactionTimeUITests" ReferencedContainer = "container:ReactionTime.xcodeproj"/>
          </TestableReference>
       </Testables>

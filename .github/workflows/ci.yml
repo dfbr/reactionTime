@@ -31,7 +31,10 @@ jobs:
         device: [iPhone 17, iPad (A16)]
     steps:
       - uses: actions/checkout@v4
-      - name: Build and run the UI tests
+      - name: Start the simulator
+        # A new simulator overloads the machine with its first-run work, so let it finish.
+        run: xcrun simctl bootstatus "$(xcrun simctl list devices available -j | jq -r --arg name '${{ matrix.device }}' '[.devices[][] | select(.name == $name)][-1].udid')" -b
+      - name: Build and run the app tests
         run: |
           set -o pipefail
           xcodebuild test \

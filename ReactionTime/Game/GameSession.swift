@@ -15,6 +15,8 @@ final class GameSession {
         case changed
         /// Showing how the go went.
         case result
+        /// The system cut the go short. Everyone is about to play it again.
+        case interrupted
         case finished
     }
 
@@ -42,6 +44,7 @@ final class GameSession {
         surface.onTap = { [weak self] in self?.tapped(player: $0, at: $1) }
         surface.onChange = { [weak self] in self?.colourChanged(at: $0) }
         surface.onTimeout = { [weak self] in self?.timedOut() }
+        surface.onInterruption = { [weak self] in self?.interrupted() }
         updateSurface()
     }
 
@@ -76,7 +79,7 @@ final class GameSession {
             go.tap(player: player, at: time)
             updateSurface()
             if go.isComplete { finishGo() }
-        case .result, .finished:
+        case .result, .interrupted, .finished:
             break
         }
     }
@@ -97,6 +100,21 @@ final class GameSession {
         score.add(go.results.compactMap { $0 })
         phase = .result
         updateSurface()
+        advanceAfterPause()
+    }
+
+    /// Throws the go away and plays it again, because the system may have swallowed
+    /// the taps of anyone who hadn't gone yet. A go that everyone had finished stands.
+    private func interrupted() {
+        guard !isPaused, phase == .waiting || phase == .changed else { return }
+        surface.disarm()
+        go = Go(players: mode.players.count)
+        phase = .interrupted
+        updateSurface()
+        advanceAfterPause()
+    }
+
+    private func advanceAfterPause() {
         nextGo = Task { [weak self] in
             try? await Task.sleep(for: Self.resultDuration)
             guard !Task.isCancelled else { return }
@@ -121,6 +139,7 @@ final class GameSession {
         case .waiting: "Wait"
         case .changed: "Tap now"
         case .result, .finished: "Result"
+        case .interrupted: "Go again"
         }
     }
 }

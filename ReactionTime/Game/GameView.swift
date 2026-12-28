@@ -173,6 +173,7 @@ private struct PlayerLabel: View {
             switch session.phase {
             case .ready: "Tap to start"
             case .changed: "TAP!"
+            case .interrupted: "Go again!"
             default: "Wait…"
             }
         }
@@ -182,6 +183,10 @@ private struct PlayerLabel: View {
         if let result {
             return Comparison.line(for: result, seed: session.seed + player)
         }
-        return session.phase == .ready ? "Then wait for yellow." : nil
+        return switch session.phase {
+        case .ready: "Then wait for yellow."
+        case .interrupted: "The device interrupted that go, so it doesn’t count."
+        default: nil
+        }
     }
 }
